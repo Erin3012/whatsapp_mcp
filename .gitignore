@@ -1,0 +1,4 @@
+whatsapp-claude
+*.db
+*.db-*
+.env
