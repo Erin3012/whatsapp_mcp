@@ -5,8 +5,13 @@ set -euo pipefail
 
 [ -n "${WA_ALLOWED:-}" ] || { echo "Define WA_ALLOWED con tu número (solo dígitos, con código de país)"; exit 1; }
 cd "$(dirname "$0")/.."
-go build -o whatsapp-claude .
-sudo install -m 0755 whatsapp-claude /usr/local/bin/whatsapp-claude
+# Si hay un binario precompilado (dist/), se usa; compilar en un VPS de 1 GB es muy lento.
+if [ -f dist/whatsapp-claude-linux-amd64 ] && [ "${BUILD:-0}" != 1 ]; then
+  BIN=dist/whatsapp-claude-linux-amd64
+else
+  go build -o whatsapp-claude . && BIN=whatsapp-claude
+fi
+sudo install -m 0755 "$BIN" /usr/local/bin/whatsapp-claude
 
 CLAUDE_PATH="$(command -v claude)"
 sudo tee /etc/systemd/system/whatsapp-claude.service >/dev/null <<UNIT
